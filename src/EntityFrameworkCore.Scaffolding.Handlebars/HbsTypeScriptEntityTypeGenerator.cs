@@ -67,7 +67,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
             EntityTypeTransformationService = entityTypeTransformationService;
             CSharpHelper = cSharpHelper;
             TypeScriptHelper = typeScriptHelper;
-            _options =options;
+            _options = options;
         }
 
         /// <summary>
@@ -131,7 +131,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
         {
             Check.NotNull(entityType, nameof(entityType));
 
-            var transformedEntityName = EntityTypeTransformationService.TransformTypeEntityName(entityType.Name);
+            var transformedEntityName = EntityTypeTransformationService.TransformTypeEntityName(new(entityType.Name, entityType.GetSchema()));
 
             TemplateData.Add("comment", entityType.GetComment());
             TemplateData.Add("class", transformedEntityName);

@@ -9,7 +9,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
         /// <summary>
         /// Entity name transformer.
         /// </summary>
-        public new Func<string, string> EntityTypeNameTransformer { get => base.EntityTypeNameTransformer; }
+        public new Func<EntityInfo, string> EntityTypeNameTransformer { get => base.EntityTypeNameTransformer; }
 
         /// <summary>
         /// Entity file name transformer.
@@ -24,12 +24,12 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
         /// <summary>
         /// Property name transformer.
         /// </summary>
-        public new Func<EntityPropertyInfo, EntityPropertyInfo> PropertyTransformer { get => base.PropertyTransformer;  }
+        public new Func<EntityPropertyInfo, EntityPropertyInfo> PropertyTransformer { get => base.PropertyTransformer; }
 
         /// <summary>
         /// Navigation property name transformer.
         /// </summary>
-        public new Func<EntityPropertyInfo, EntityPropertyInfo> NavPropertyTransformer { get => base.NavPropertyTransformer;  }
+        public new Func<EntityPropertyInfo, EntityPropertyInfo> NavPropertyTransformer { get => base.NavPropertyTransformer; }
 
         /// <summary>
         /// HbsEntityTypeTransformationService constructor.
@@ -40,7 +40,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
         /// <param name="propertyTransformer">Property name transformer.</param>
         /// <param name="navPropertyTransformer">Navigation property name transformer.</param>
         public HbsEntityTypeTransformationService(
-            Func<string, string> entityTypeNameTransformer = null,
+            Func<EntityInfo, string> entityTypeNameTransformer = null,
             Func<string, string> entityFileNameTransformer = null,
             Func<EntityPropertyInfo, EntityPropertyInfo> constructorTransformer = null,
             Func<EntityPropertyInfo, EntityPropertyInfo> propertyTransformer = null,

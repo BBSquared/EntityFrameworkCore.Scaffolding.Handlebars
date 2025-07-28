@@ -11,9 +11,9 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
         /// <summary>
         /// Transform entity type name.
         /// </summary>
-        /// <param name="entityName">Entity type name.</param>
+        /// <param name="entityInfo">EntityInfo</param>
         /// <returns>Transformed entity type name.</returns>
-        string TransformTypeEntityName(string entityName);
+        string TransformTypeEntityName(EntityInfo entityInfo);
 
         /// <summary>
         /// Transform entity file name.

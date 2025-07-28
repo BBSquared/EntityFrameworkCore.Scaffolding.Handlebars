@@ -189,7 +189,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                 GenerateEntityTypeDataAnnotations(entityType);
             }
 
-            var transformedEntityName = EntityTypeTransformationService.TransformTypeEntityName(entityType.Name);
+            var transformedEntityName = EntityTypeTransformationService.TransformTypeEntityName(new(entityType.Name, entityType.GetSchema()));
 
             if (_options?.Value?.GenerateComments == true)
                 TemplateData.Add("comment", GenerateComment(entityType.GetComment(), 1));
@@ -223,7 +223,8 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                     lines.Add(new Dictionary<string, object>
                     {
                         { "property-name", navigation.Name },
-                        { "property-type", navigation.TargetEntityType.Name }
+                        { "property-type", EntityTypeTransformationService.TransformTypeEntityName(new(navigation.TargetEntityType.Name, navigation.TargetEntityType.GetSchema())) }
+
                     });
                 }
 
@@ -256,7 +257,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                 if (UseNullableReferenceTypes
                     && property.IsNullable
                     && !propertyType.EndsWith("?"))
-                    { propertyType += "?"; }
+                { propertyType += "?"; }
                 var propertyIsNullable = UseNullableReferenceTypes
                     && (property.ClrType.IsValueType || property.IsNullable);
                 properties.Add(new Dictionary<string, object>
@@ -339,7 +340,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                     navProperties.Add(new Dictionary<string, object>
                     {
                         { "nav-property-collection", navigation.IsCollection },
-                        { "nav-property-type", navPropertyType },
+                        { "nav-property-type", EntityTypeTransformationService.TransformTypeEntityName(new(navigation.TargetEntityType.Name, navigation.TargetEntityType.GetSchema())) },
                         { "nav-property-name", navigation.Name },
                         { "nav-property-annotations", NavPropertyAnnotations },
                         { "nav-property-isnullable", propertyIsNullable },
@@ -380,7 +381,8 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                         !navigation.ForeignKey.IsRequired;
                     var navPropertyType = navigation.TargetEntityType.Name;
                     if (propertyIsNullable &&
-                        !navPropertyType.EndsWith("?")) {
+                        !navPropertyType.EndsWith("?"))
+                    {
                         navPropertyType += "?";
                     }
                     navProperties.Add(new Dictionary<string, object>
@@ -638,7 +640,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
             if (navigation == null) throw new ArgumentNullException(nameof(navigation));
 
             if (navigation.ForeignKey.DeclaringEntityType.IsManyToManyJoinEntityType())
-            { 
+            {
                 return;
             }
 
@@ -689,7 +691,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                                 m => m.Name == inverseNavigation.DeclaringEntityType.Name ||
                                     EntityTypeTransformationService.TransformNavPropertyName(entityType, m.Name, navigation.TargetEntityType.Name)
                                         == EntityTypeTransformationService.TransformNavPropertyName(entityType, inverseNavigation.DeclaringEntityType.Name, navigation.TargetEntityType.Name))
-                            ? $"nameof({EntityTypeTransformationService.TransformTypeEntityName(inverseNavigation.DeclaringType.Name)}.{propertyName})"
+                            ? $"nameof({EntityTypeTransformationService.TransformTypeEntityName(new(inverseNavigation.DeclaringType.Name, inverseNavigation.DeclaringType.GetSchema()))}.{propertyName})"
                             : CSharpHelper.Literal(propertyName));
 
                     NavPropertyAnnotations.Add(new Dictionary<string, object>
@@ -766,7 +768,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                                 m => m.Name == inverseNavigation.DeclaringEntityType.Name ||
                                     EntityTypeTransformationService.TransformNavPropertyName(entityType, m.Name, navigation.TargetEntityType.Name)
                                         == EntityTypeTransformationService.TransformNavPropertyName(entityType, inverseNavigation.DeclaringEntityType.Name, navigation.TargetEntityType.Name))
-                            ? $"nameof({EntityTypeTransformationService.TransformTypeEntityName(inverseNavigation.DeclaringType.Name)}.{propertyName})"
+                            ? $"nameof({EntityTypeTransformationService.TransformTypeEntityName(new(inverseNavigation.DeclaringType.Name, inverseNavigation.DeclaringType.GetSchema()))}.{propertyName})"
                             : CSharpHelper.Literal(propertyName));
 
                     NavPropertyAnnotations.Add(new Dictionary<string, object>

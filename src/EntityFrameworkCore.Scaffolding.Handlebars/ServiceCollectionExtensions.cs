@@ -198,7 +198,7 @@ namespace Microsoft.EntityFrameworkCore.Design
         /// <param name="contextFileNameTransformer">Context file name transformer.</param>
         /// <returns>The same service collection so that multiple calls can be chained.</returns>
         public static IServiceCollection AddHandlebarsTransformers(this IServiceCollection services,
-            Func<string, string> entityTypeNameTransformer = null,
+            Func<EntityInfo, string> entityTypeNameTransformer = null,
             Func<string, string> entityFileNameTransformer = null,
             Func<EntityPropertyInfo, EntityPropertyInfo> constructorTransformer = null,
             Func<EntityPropertyInfo, EntityPropertyInfo> propertyTransformer = null,
@@ -233,7 +233,7 @@ namespace Microsoft.EntityFrameworkCore.Design
         /// <param name="contextFileNameTransformer">Context file name transformer.</param>
         /// <returns>The same service collection so that multiple calls can be chained.</returns>
         public static IServiceCollection AddHandlebarsTransformers2(this IServiceCollection services,
-            Func<string, string> entityTypeNameTransformer = null,
+            Func<EntityInfo, string> entityTypeNameTransformer = null,
             Func<string, string> entityFileNameTransformer = null,
             Func<IEntityType, EntityPropertyInfo, EntityPropertyInfo> constructorTransformer = null,
             Func<IEntityType, EntityPropertyInfo, EntityPropertyInfo> propertyTransformer = null,

@@ -289,13 +289,12 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                 {
                     continue;
                 }
-
-                var transformedEntityTypeName = GetEntityTypeName(
-                    entityType, EntityTypeTransformationService.TransformTypeEntityName(entityType.Name));
+                var EntityName = EntityTypeTransformationService.TransformTypeEntityName(new(entityType.Name, entityType.GetSchema()));
+                var transformedEntityTypeName = GetEntityTypeName(entityType, EntityName);
                 dbSets.Add(new Dictionary<string, object>
                 {
                     { "set-property-type", transformedEntityTypeName },
-                    { "set-property-name", entityType.GetDbSetName() },
+                    { "set-property-name", EntityTypeTransformationService.TransformTypeEntityName(new(entityType.GetDbSetName(), entityType.GetSchema()))},
                     { "nullable-reference-types", UseNullableReferenceTypes }
                 });
             }
@@ -327,7 +326,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
             if (!_entityTypeBuilderInitialized)
             {
                 var transformedEntityTypeName = GetEntityTypeName(
-                    entityType, EntityTypeTransformationService.TransformTypeEntityName(entityType.Name));
+                    entityType, EntityTypeTransformationService.TransformTypeEntityName(new(entityType.Name, entityType.GetSchema())));
 
                 sb.AppendLine();
                 sb.AppendLine($"modelBuilder.Entity<{transformedEntityTypeName}>({EntityLambdaIdentifier} =>");
@@ -488,7 +487,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                             concreteKey.DeclaringEntityType.GetProperties()))
                     && !propertyNameVirtual)
                 {
-                    return;
+                    // return;
                 }
 
                 if (!explicitName && UseDataAnnotations)
@@ -536,7 +535,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
             var schema = entityType.GetSchema();
             var defaultSchema = entityType.Model.GetDefaultSchema();
 
-            var transformedTableName = EntityTypeTransformationService.TransformTypeEntityName(tableName);
+            var transformedTableName = EntityTypeTransformationService.TransformTypeEntityName(new(tableName, schema));
             var tableNameVirtual = tableName != null && !tableName.Equals(transformedTableName);
 
             var explicitSchema = schema != null && schema != defaultSchema;
@@ -773,7 +772,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
 
             lines.Add(
                 $".{nameof(ReferenceReferenceBuilder.HasForeignKey)}"
-                + (foreignKey.IsUnique ? $"<{GetEntityTypeName(entityType, EntityTypeTransformationService.TransformTypeEntityName(entityType.Name))}>" : "")
+                + (foreignKey.IsUnique ? $"<{GetEntityTypeName(entityType, EntityTypeTransformationService.TransformTypeEntityName(new(entityType.Name, entityType.GetSchema())))}>" : "")
                 + $"(d => {GenerateLambdaToKey(entityType, foreignKey.Properties, "d", EntityTypeTransformationService.TransformPropertyName)})");
 
             var defaultOnDeleteAction = foreignKey.IsRequired
@@ -820,10 +819,10 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
             var joinEntityType = skipNavigation.JoinEntityType;
             using (sb.Indent())
             {
-                sb.AppendLine($"{EntityLambdaIdentifier}.{nameof(EntityTypeBuilder.HasMany)}(d => d.{EntityTypeTransformationService.TransformTypeEntityName(skipNavigation.Name)})");
+                sb.AppendLine($"{EntityLambdaIdentifier}.{nameof(EntityTypeBuilder.HasMany)}(d => d.{EntityTypeTransformationService.TransformTypeEntityName(new(skipNavigation.Name, skipNavigation.TargetEntityType.GetSchema()))})");
                 using (sb.Indent())
                 {
-                    sb.AppendLine($".{nameof(CollectionNavigationBuilder.WithMany)}(p => p.{EntityTypeTransformationService.TransformTypeEntityName(inverse.Name)})");
+                    sb.AppendLine($".{nameof(CollectionNavigationBuilder.WithMany)}(p => p.{EntityTypeTransformationService.TransformTypeEntityName(new(inverse.Name, inverse.TargetEntityType.GetSchema()))})");
                     sb.AppendLine(
                         $".{nameof(CollectionCollectionBuilder.UsingEntity)}<{CSharpHelper.Reference(Model.DefaultPropertyBagType)}>(");
                     using (sb.Indent())
@@ -831,8 +830,8 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                         sb.AppendLine($"{CSharpHelper.Literal(joinEntityType.Name)},");
                         var lines = new List<string>();
 
-                        var navEntityTypeName = GetEntityTypeName(inverse.ForeignKey.PrincipalEntityType, EntityTypeTransformationService.TransformTypeEntityName(inverse.ForeignKey.PrincipalEntityType.Name));
-                        var skipNavEntityTypeName = GetEntityTypeName(skipNavigation.ForeignKey.PrincipalEntityType, EntityTypeTransformationService.TransformTypeEntityName(skipNavigation.ForeignKey.PrincipalEntityType.Name));
+                        var navEntityTypeName = GetEntityTypeName(inverse.ForeignKey.PrincipalEntityType, EntityTypeTransformationService.TransformTypeEntityName(new(inverse.ForeignKey.PrincipalEntityType.Name, inverse.ForeignKey.PrincipalEntityType.GetSchema())));
+                        var skipNavEntityTypeName = GetEntityTypeName(skipNavigation.ForeignKey.PrincipalEntityType, EntityTypeTransformationService.TransformTypeEntityName(new(skipNavigation.ForeignKey.PrincipalEntityType.Name, skipNavigation.ForeignKey.PrincipalEntityType.GetSchema())));
                         GenerateForeignKeyConfigurationLines(inverse.ForeignKey, navEntityTypeName, "l");
                         GenerateForeignKeyConfigurationLines(skipNavigation.ForeignKey, skipNavEntityTypeName, "r");
                         sb.AppendLine("j =>");

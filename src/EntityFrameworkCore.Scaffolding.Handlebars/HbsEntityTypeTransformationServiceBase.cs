@@ -11,7 +11,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
         /// <summary>
         /// Entity name transformer.
         /// </summary>
-        protected Func<string, string> EntityTypeNameTransformer { get; }
+        protected Func<EntityInfo, string> EntityTypeNameTransformer { get; }
 
         /// <summary>
         /// Entity file name transformer.
@@ -54,7 +54,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
         /// <param name="entityTypeNameTransformer">Entity type name transformer.</param>
         /// <param name="entityFileNameTransformer">Entity file name transformer.</param>
         public HbsEntityTypeTransformationServiceBase(
-            Func<string, string> entityTypeNameTransformer = null,
+            Func<EntityInfo, string> entityTypeNameTransformer = null,
             Func<string, string> entityFileNameTransformer = null)
         {
             EntityTypeNameTransformer = entityTypeNameTransformer;
@@ -64,10 +64,10 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
         /// <summary>
         /// Transform entity type name.
         /// </summary>
-        /// <param name="entityName">Entity type name.</param>
-        /// <returns>Transformed entity type name.</returns>
-        public string TransformTypeEntityName(string entityName) =>
-            EntityTypeNameTransformer?.Invoke(entityName) ?? entityName;
+        /// <param name="entityInfo">Entity Information.</param>
+        /// <returns>Transformed entity information.</returns>
+        public string TransformTypeEntityName(EntityInfo entityInfo) =>
+            EntityTypeNameTransformer?.Invoke(entityInfo) ?? entityInfo.Name;
 
         /// <summary>
         /// Transform entity file name.
@@ -221,6 +221,10 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                     ? transformedProp.PropertyDefaultEnumValue
                     : property["property-default-enum"] as string;
 
+                var comment = property["property-comment"] as string; //Do not scaffold obsolete properties
+                if (!string.IsNullOrWhiteSpace(comment) && comment.IndexOf("obsolete", StringComparison.InvariantCultureIgnoreCase) > -1)
+                    continue;
+
                 transformedProperties.Add(new Dictionary<string, object>
                 {
                     { "property-type", transformedProp.PropertyType },
@@ -243,7 +247,7 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
         /// <param name="entityType">Entity type.</param>
         /// <param name="navProperties">Entity type navigation properties.</param>
         /// <returns>Transformed entity type navigation properties.</returns>
-        /// 
+        ///
         public List<Dictionary<string, object>> TransformNavigationProperties(IEntityType entityType, List<Dictionary<string, object>> navProperties)
         {
             var transformedNavProperties = new List<Dictionary<string, object>>();
