@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using EntityFrameworkCore.Scaffolding.Handlebars.Internal;
 using JetBrains.Annotations;
@@ -183,6 +184,10 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
 
             foreach (var property in entityType.GetProperties().OrderBy(p => p.GetColumnOrder()))
             {
+                var comment = property.GetComment(); //Do not scaffold obsolete properties
+                if (!string.IsNullOrWhiteSpace(comment) && comment.IndexOf("obsolete", StringComparison.InvariantCultureIgnoreCase) > -1)
+                    continue;
+
                 properties.Add(new Dictionary<string, object>
                 {
                     { "property-type", TypeScriptHelper.TypeName(property.ClrType) },

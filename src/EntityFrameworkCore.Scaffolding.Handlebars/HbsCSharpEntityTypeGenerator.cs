@@ -260,6 +260,11 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                 { propertyType += "?"; }
                 var propertyIsNullable = UseNullableReferenceTypes
                     && (property.ClrType.IsValueType || property.IsNullable);
+
+                var comment = property.GetComment(); //Do not scaffold obsolete properties
+                if (!string.IsNullOrWhiteSpace(comment) && comment.IndexOf("obsolete", StringComparison.InvariantCultureIgnoreCase) > -1)
+                    continue;
+
                 properties.Add(new Dictionary<string, object>
                 {
                     { "property-type", propertyType },

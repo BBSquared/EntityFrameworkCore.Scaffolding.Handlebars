@@ -402,6 +402,9 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
 
             foreach (var property in entityType.GetProperties())
             {
+                var comment = property.GetComment(); //Do not scaffold obsolete properties
+                if (!string.IsNullOrWhiteSpace(comment) && comment.IndexOf("obsolete", StringComparison.InvariantCultureIgnoreCase) > -1)
+                    continue;
                 GenerateProperty(entityType, property, UseDataAnnotations, sb);
             }
 

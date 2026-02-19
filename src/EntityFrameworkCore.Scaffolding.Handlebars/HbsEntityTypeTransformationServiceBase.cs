@@ -221,10 +221,6 @@ namespace EntityFrameworkCore.Scaffolding.Handlebars
                     ? transformedProp.PropertyDefaultEnumValue
                     : property["property-default-enum"] as string;
 
-                var comment = property["property-comment"] as string; //Do not scaffold obsolete properties
-                if (!string.IsNullOrWhiteSpace(comment) && comment.IndexOf("obsolete", StringComparison.InvariantCultureIgnoreCase) > -1)
-                    continue;
-
                 transformedProperties.Add(new Dictionary<string, object>
                 {
                     { "property-type", transformedProp.PropertyType },
